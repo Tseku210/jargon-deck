@@ -12,8 +12,9 @@ export function useKeydown(handler: (e: KeyboardEvent) => void) {
 
 const closest = (e: KeyboardEvent, selector: string) => !!(e.target as HTMLElement | null)?.closest?.(selector);
 
-/** The key press is typing into a field. */
-export const isTyping = (e: KeyboardEvent) => closest(e, "input, textarea, select, [contenteditable]");
+/** The key press is typing into a field. A read-only field, like a revealed answer, takes no typing. */
+export const isTyping = (e: KeyboardEvent) =>
+  closest(e, "input:not([readonly]), textarea:not([readonly]), select, [contenteditable]");
 
 /** Space or Enter here already presses a focused button or link. */
 export const isOnControl = (e: KeyboardEvent) => isTyping(e) || closest(e, "button, a, summary");
