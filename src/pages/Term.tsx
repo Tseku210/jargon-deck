@@ -77,7 +77,7 @@ export function TermPage({ slug }: { slug: string }) {
                       {row.fsrs.reps} reviews, {row.fsrs.lapses} lapses
                     </span>
                     <label className="switch">
-                      <input type="checkbox" checked={row.suspended} onChange={(e) => toggle(id, e.target.checked)} />
+                      <input type="checkbox" aria-label={`Suspend ${KIND_LABEL[kind]}`} checked={row.suspended} onChange={(e) => toggle(id, e.target.checked)} />
                       <span>Suspended</span>
                     </label>
                   </>

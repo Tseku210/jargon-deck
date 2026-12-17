@@ -69,7 +69,7 @@ export function LibraryPage() {
                 </button>
               </h2>
               <label className="switch">
-                <input type="checkbox" checked={on} onChange={(e) => toggleDeck(deck, e.target.checked)} />
+                <input type="checkbox" aria-label={`New cards from ${deck}`} checked={on} onChange={(e) => toggleDeck(deck, e.target.checked)} />
                 <span>{on ? "New cards on" : "Off"}</span>
               </label>
             </header>
