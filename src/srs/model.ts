@@ -15,7 +15,7 @@ export type Settings = {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
-  newPerDay: 10,
+  newPerDay: 5,
   desiredRetention: 0.9,
   enabledDecks: ["Commerce backend"],
 };

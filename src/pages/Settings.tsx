@@ -22,9 +22,9 @@ export function SettingsPage() {
     <form className="settings" onSubmit={submit}>
       <h1>Settings</h1>
       <label className="field">
-        <span>New cards per day</span>
+        <span>New terms per day</span>
         <input type="number" inputMode="numeric" min={0} max={200} step={1} required value={newPerDay} onChange={(e) => setNewPerDay(e.target.value)} />
-        <small>A new authored term uses two cards: recall and explain.</small>
+        <small>Each term you write gets two cards: recall and explain.</small>
       </label>
       <label className="field">
         <span>Desired retention: {retention}%</span>

@@ -41,7 +41,9 @@ export function nextItems({ terms, cards, settings, now, startOfDay }: QueueInpu
 
   const due = interleaveByDeck(live.filter((i) => dueAt(i) <= now).sort((a, b) => dueAt(a) - dueAt(b)));
 
-  const introducedToday = cards.filter((c) => c.introducedAt >= startOfDay).length;
+  // The budget counts terms, not cards: a term's cards are introduced together.
+  const slugOf = (id: string) => id.slice(0, id.lastIndexOf(":"));
+  const introducedToday = new Set(cards.filter((c) => c.introducedAt >= startOfDay).map((c) => slugOf(c.id))).size;
   let budget = settings.newPerDay - introducedToday;
   const enabled = new Set(settings.enabledDecks);
   const fresh: QueueItem[] = [];
@@ -49,9 +51,8 @@ export function nextItems({ terms, cards, settings, now, startOfDay }: QueueInpu
     if (budget <= 0) break;
     if (!enabled.has(term.deck)) continue;
     const unseen = cardsOf(term).filter(({ id }) => !rows.has(id));
-    // A term's new cards are introduced together, so they must fit together.
-    if (unseen.length === 0 || unseen.length > budget) continue;
-    budget -= unseen.length;
+    if (unseen.length === 0) continue;
+    budget -= 1;
     if (term.kind === "authored" && unseen.length === cardsOf(term).length) {
       fresh.push({ type: "learn", term, cardIds: unseen.map((c) => c.id) });
     } else {

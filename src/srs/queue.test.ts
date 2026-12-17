@@ -41,12 +41,14 @@ describe("new cards", () => {
     ]);
   });
 
-  test("newPerDay counts cards introduced since the local start of day", () => {
+  test("newPerDay counts terms introduced since the local start of day", () => {
     const terms = [authored("a"), authored("b"), authored("c")];
-    const introducedToday = row("x:explain", now + 60 * 24 * MINUTE, { introducedAt: startOfDay + MINUTE });
+    const today = { introducedAt: startOfDay + MINUTE };
+    const introducedToday = [row("x:recall", now + 60 * 24 * MINUTE, today), row("x:explain", now + 60 * 24 * MINUTE, today)];
     const introducedYesterday = row("y:explain", now + 60 * 24 * MINUTE, { introducedAt: startOfDay - MINUTE });
-    expect(ids(run(terms, [introducedToday, introducedYesterday], { newPerDay: 5 }))).toEqual(["learn:a", "learn:b"]);
-    expect(ids(run(terms, [introducedToday, introducedYesterday], { newPerDay: 3 }))).toEqual(["learn:a"]);
+    expect(ids(run(terms, [...introducedToday, introducedYesterday], { newPerDay: 3 }))).toEqual(["learn:a", "learn:b"]);
+    expect(ids(run(terms, [...introducedToday, introducedYesterday], { newPerDay: 1 }))).toEqual([]);
+    expect(ids(run(terms, [], { newPerDay: 1 }))).toEqual(["learn:a"]);
   });
 
   test("disabled decks give no new cards", () => {
