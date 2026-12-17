@@ -31,7 +31,7 @@ export type StoredFsrs = {
   difficulty: number;
   /** 0 new, 1 learning, 2 review, 3 relearning. */
   state: 0 | 1 | 2 | 3;
-  scheduleStatus: string;
+  scheduleStatus: "new" | "learning" | "review";
   dueAt: number;
   lastReviewAt: number | null;
   cardId: string;

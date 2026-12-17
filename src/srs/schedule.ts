@@ -34,7 +34,6 @@ const create = (desiredRetention: number) =>
       enableShortTerm: true,
       learningSteps: ["1m", "10m"],
       relearningSteps: ["10m"],
-      numRelearningSteps: 1,
       // FSRS-7 would otherwise jump a new card straight to days on Good,
       // and the learning steps would never bring it back in the session.
       allowModelOverride: false,
@@ -59,6 +58,7 @@ const schedulerFor = (settings: Pick<Settings, "desiredRetention">): Scheduler =
 const serialize = (c: FsrsCard): StoredFsrs => ({
   ...c,
   state: c.state as StoredFsrs["state"],
+  cardId: String(c.cardId),
   dueAt: c.dueAt.getTime(),
   lastReviewAt: c.lastReviewAt ? c.lastReviewAt.getTime() : null,
 });
