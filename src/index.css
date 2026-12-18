@@ -4,6 +4,9 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/jetbrains-mono";
 @import "./theme.css";
+/* proto:demo start */
+@source "../proto";
+/* proto:demo end */
 
 @layer base {
   * {
@@ -11,6 +14,8 @@
   }
   html {
     color-scheme: light dark;
+    /* A swiped or thrown review card leaves past the screen's edge without widening the page. */
+    overflow-x: clip;
     @apply bg-surface-page font-mono text-body text-content-primary antialiased;
   }
   @media (prefers-reduced-motion: reduce) {

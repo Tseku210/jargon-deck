@@ -17,6 +17,7 @@ export type Design = {
   rounded: Record<string, string>;
   shadows: Record<string, string>;
   durations: Record<string, string>;
+  easings: Record<string, string>;
 };
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -55,6 +56,7 @@ export function generateTheme(d: Design = readDesign()): string {
   for (const [name, value] of Object.entries(d.primitives)) out(`  ${primitiveVar(name)}: ${value};`);
   lines.push(...roleValues("light"));
   for (const [name, value] of Object.entries(d.durations)) out(`  --duration-${name}: ${value};`);
+  for (const [name, value] of Object.entries(d.easings)) out(`  --ease-${name}: ${value};`);
   out("}");
   out();
   out("@media (prefers-color-scheme: dark) {");

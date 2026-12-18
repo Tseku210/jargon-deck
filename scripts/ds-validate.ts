@@ -238,7 +238,10 @@ function checkFile(file: string, src: string, d: Design, metas: { meta: Componen
   return out;
 }
 
-function runOxlint(files: string[]): { findings: Finding[]; failures: string[] } {
+function runOxlint(paths: string[]): { findings: Finding[]; failures: string[] } {
+  // Oxlint reads scripts only; the CSS checks above cover stylesheets.
+  const files = paths.filter((p) => !p.endsWith(".css"));
+  if (files.length === 0) return { findings: [], failures: [] };
   let raw: string;
   try {
     raw = execFileSync("npx", ["oxlint", "--format", "json", ...files], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });

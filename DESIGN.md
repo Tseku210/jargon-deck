@@ -22,6 +22,10 @@ primitives:
   blue.500: "oklch(0.53 0.20 262)"
   red.400: "oklch(0.72 0.15 25)"
   red.500: "oklch(0.56 0.20 27)"
+  amber.400: "oklch(0.80 0.14 75)"
+  amber.500: "oklch(0.58 0.15 65)"
+  green.400: "oklch(0.76 0.15 155)"
+  green.500: "oklch(0.55 0.14 155)"
 
 roles:
   surface-page: { light: gray.25, dark: gray.975 }
@@ -35,6 +39,8 @@ roles:
   border-strong: { light: gray.200, dark: gray.700 }
   accent: { light: blue.500, dark: blue.400 }
   danger: { light: red.500, dark: red.400 }
+  grade-hard: { light: amber.500, dark: amber.400 }
+  grade-easy: { light: green.500, dark: green.400 }
 
 # shadcn/ui names. The theme does not define them: a component added from the
 # registry must be rewritten to the role on the right (the validator says which).
@@ -85,6 +91,12 @@ shadows:
 durations:
   fast: 120ms
   moderate: 240ms
+  flip: 450ms
+
+easings:
+  flip: cubic-bezier(0.32, 0.72, 0, 1)
+  out-expo: cubic-bezier(0.19, 1, 0.22, 1)
+  out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94)
 
 spacing: tailwind-default
 ---
@@ -134,6 +146,17 @@ Edit the front matter, then run `npx tsx scripts/ds-theme.ts` to regenerate
 - **danger**: Something went wrong or is lost.
   - Use: The "Again" grade, error messages, destructive actions.
 
+## Grade colours
+
+Each grade has a colour, so a swipe says which grade it will commit: Again is
+**danger**, Good is **accent**, and two roles cover the rest. Use them only to
+mark a grade, never for other status.
+
+- **grade-hard**: The "Hard" grade.
+  - Use: The swipe stamp and the edge of the Hard zone while a drag sits in it.
+- **grade-easy**: The "Easy" grade.
+  - Use: The swipe stamp and the edge of the Easy zone while a drag sits in it.
+
 ## Type
 
 Two families with separate jobs:
@@ -161,7 +184,12 @@ not shadow.
 ## Motion
 
 - **duration-fast** 120ms: Hover, press, color changes.
-- **duration-moderate** 240ms: Revealing an answer, moving between cards.
+- **duration-moderate** 240ms: Moving between screens and small reveals.
+- **duration-flip** 450ms with **ease-flip**: Turning the review card. The curve is steep, so the
+  answer shows after 72ms; the rest is the settle. Don't shorten it to feel faster.
+- **ease-out-expo**: Anything entering or leaving: the next card rising, a graded card thrown off.
+- **ease-out-quad**: The deck appearing at the start of a session. Gentler than expo, so the pile
+  can be seen dropping in behind the card.
 - Every animation stops under `prefers-reduced-motion`.
 
 ## Spacing

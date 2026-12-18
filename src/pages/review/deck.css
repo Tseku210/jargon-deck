@@ -1,0 +1,184 @@
+/* The review deck. Decision and rejected options: notes/decisions/2026-12-18-review-card-flip.md */
+
+.deck,
+.deck-thrown {
+  --deck-height: min(66dvh, 600px);
+  height: var(--deck-height);
+}
+.deck {
+  position: relative;
+  /* Room for the cards peeking out below. */
+  margin-bottom: calc(var(--spacing) * 10);
+}
+
+/* Cards still to come: each one lower and narrower, anchored at the bottom. */
+.deck-edge {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  transform-origin: bottom center;
+}
+.deck-edge[data-depth="1"] { transform: translateY(12px) scale(0.96); }
+.deck-edge[data-depth="2"] { transform: translateY(24px) scale(0.92); background: var(--surface-sunken); }
+.deck-edge[data-depth="3"] { transform: translateY(36px) scale(0.88); background: var(--surface-sunken); }
+
+/* When the deck appears fresh, the top card fades in where it sits, growing slightly, and the pile
+   drops in from above behind it. Not after a grade: the throw and rise already carry that moment.
+   The gaps shrink (90, 68, 45ms) so the pile reads as one motion; `both` keeps a waiting card
+   hidden. Decided in notes/decisions/2026-12-18-review-deck-deal.md. */
+.deck[data-deal] > .deck-edge,
+.deck[data-deal] > .deck-card {
+  animation: deck-drop calc(var(--duration-flip) * 0.6) var(--ease-out-quad) both;
+}
+.deck[data-deal] > .deck-card { animation-name: deck-appear; transform-origin: center; }
+.deck[data-deal] > .deck-edge[data-depth="1"] { animation-delay: 90ms; }
+.deck[data-deal] > .deck-edge[data-depth="2"] { animation-delay: 158ms; }
+.deck[data-deal] > .deck-edge[data-depth="3"] { animation-delay: 203ms; }
+@keyframes deck-appear {
+  from { opacity: 0; scale: 0.97; }
+}
+@keyframes deck-drop {
+  from { translate: 0 -48px; opacity: 0; }
+}
+
+/* The top card turns side to side; each side hides when it faces away. */
+.deck-card {
+  position: absolute;
+  inset: 0;
+  perspective: 1600px;
+}
+.deck-card[data-rise] {
+  transform-origin: bottom center;
+  animation: deck-rise calc(var(--duration-flip) * 0.6) var(--ease-out-expo) both;
+}
+@keyframes deck-rise {
+  from { transform: translateY(12px) scale(0.96); }
+}
+.deck-turn {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform var(--duration-flip) var(--ease-flip);
+}
+.deck-turn[data-revealed] { transform: rotateY(180deg); }
+.deck-face {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  /* Still scrolls on a short screen, without a bar drawn inside the card. */
+  scrollbar-width: none;
+  padding: calc(var(--spacing) * 6);
+  border: 1px solid var(--border-default);
+  background: var(--surface-raised);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+/* Content centers when it fits and scrolls from the top when it doesn't. */
+
+/* On a phone the card is narrow, so text wraps tall: give the content more of the width. */
+@media (width < 40rem) {
+  .deck-face { padding: calc(var(--spacing) * 4); }
+}
+
+/* When a side holds more than fits, its edges fade where more content waits, so a clipped demo
+   doesn't look finished. The fade follows the side's own scroll; a side that doesn't scroll has
+   no timeline, so the fades stay at zero. */
+@property --deck-fade-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --deck-fade-bottom { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .deck-face {
+    /* A mask reads only alpha: any opaque token stands for "fully shown". */
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      var(--surface-raised) var(--deck-fade-top),
+      var(--surface-raised) calc(100% - var(--deck-fade-bottom)),
+      transparent
+    );
+    animation: deck-face-fade linear both;
+    animation-timeline: scroll(self);
+  }
+  /* The fade is not motion: keep it under reduced motion, where durations are forced to 0. */
+  @media (prefers-reduced-motion: reduce) {
+    .deck-face { animation-duration: auto !important; }
+  }
+}
+@keyframes deck-face-fade {
+  0% { --deck-fade-top: 0px; --deck-fade-bottom: 40px; }
+  6% { --deck-fade-top: 40px; }
+  94% { --deck-fade-bottom: 40px; }
+  100% { --deck-fade-top: 40px; --deck-fade-bottom: 0px; }
+}
+/* Room for the deck name and the New mark in the corners. */
+.deck-face:is([data-side="front"], [data-thrown-side="front"]) { padding-block: calc(var(--spacing) * 12); }
+.deck-face[data-side="back"] { transform: rotateY(180deg); }
+
+/* A graded card is thrown off the deck: left for Again, right for the rest. */
+.deck-thrown {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.deck-thrown > .deck-card {
+  overflow: hidden;
+  animation: deck-throw calc(var(--duration-flip) * 0.7) var(--ease-out-expo) forwards;
+}
+/* A swiped card turns about the same point it was dragged around, so the throw starts where the finger let go. */
+.deck-thrown > .deck-card[data-from] { transform-origin: 50% 120%; }
+.deck-thrown > .deck-card[data-dir="left"] { --dx: -110%; --rot: -6deg; }
+.deck-thrown > .deck-card[data-dir="right"] { --dx: 110%; --rot: 6deg; }
+@keyframes deck-throw {
+  to { transform: translateX(var(--dx)) rotate(var(--rot)); opacity: 0; }
+}
+
+/* The layer a finger drags: the whole card, so the flip stays .deck-turn's job. A tap flips it,
+   and on touch a sideways drag grades it (swipe.ts). Decided in notes/decisions/2026-12-18-review-swipe.md. */
+.deck-drag {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 120%;
+}
+.deck-drag[data-gestures] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.deck-drag[data-swipe] {
+  /* Sideways belongs to the swipe; up and down still scroll a long answer. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The grade a release would commit, stamped on the edge the card trails. */
+.deck-stamp {
+  position: absolute;
+  top: calc(var(--spacing) * 5);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2.5);
+  border: 2px solid currentColor;
+  background: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  pointer-events: none;
+}
+.deck-stamp[data-side="right"] { left: calc(var(--spacing) * 5); rotate: -8deg; }
+.deck-stamp[data-side="left"] { right: calc(var(--spacing) * 5); rotate: 8deg; }
+
+/* One colour per grade, on the stamp and on the swipe guide's live edge. */
+[data-grade="1"] { --grade: var(--danger); }
+[data-grade="2"] { --grade: var(--grade-hard); }
+[data-grade="3"] { --grade: var(--accent); }
+[data-grade="4"] { --grade: var(--grade-easy); }
+.deck-stamp[data-grade] { color: var(--grade); }
+.deck-guide-zone {
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1.5);
+  border: 1px solid transparent;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+/* The text stays neutral; the grade's colour shows only on the edge of the zone the drag is in. */
+.deck-guide-zone[data-live] { color: var(--content-primary); border-color: var(--grade); }

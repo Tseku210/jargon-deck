@@ -22,6 +22,10 @@
   --blue-500: oklch(0.53 0.20 262);
   --red-400: oklch(0.72 0.15 25);
   --red-500: oklch(0.56 0.20 27);
+  --amber-400: oklch(0.80 0.14 75);
+  --amber-500: oklch(0.58 0.15 65);
+  --green-400: oklch(0.76 0.15 155);
+  --green-500: oklch(0.55 0.14 155);
   --surface-page: var(--gray-25);
   --surface-raised: var(--gray-0);
   --surface-sunken: var(--gray-50);
@@ -33,8 +37,14 @@
   --border-strong: var(--gray-200);
   --accent: var(--blue-500);
   --danger: var(--red-500);
+  --grade-hard: var(--amber-500);
+  --grade-easy: var(--green-500);
   --duration-fast: 120ms;
   --duration-moderate: 240ms;
+  --duration-flip: 450ms;
+  --ease-flip: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -50,6 +60,8 @@
     --border-strong: var(--gray-700);
     --accent: var(--blue-400);
     --danger: var(--red-400);
+    --grade-hard: var(--amber-400);
+    --grade-easy: var(--green-400);
   }
 }
 
@@ -73,6 +85,8 @@
   --color-border-strong: var(--border-strong);
   --color-accent: var(--accent);
   --color-danger: var(--danger);
+  --color-grade-hard: var(--grade-hard);
+  --color-grade-easy: var(--grade-easy);
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
   --font-heading: var(--font-sans);
