@@ -182,5 +182,8 @@ brackets: `[R] REVIEW`, `[SPACE] SHOW`, `[1] AGAIN`. Use the `KeyHint` component
 
 ## Components
 
-Reusable components live in `src/components/ui/`. Each has a `<name>.meta.ts`
-beside it that says when not to use it and its limits.
+Reusable components live in `src/components/ui/` (shadcn, Lyra style, Base UI).
+Each has a `<name>.meta.ts` beside it that says when not to use it and its limits.
+
+Button, Card, Badge, Switch, ToggleGroup, Input, Progress, KeyHint. Toggle exists
+only as ToggleGroup's building block.
