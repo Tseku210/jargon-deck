@@ -7,8 +7,8 @@ export default {
   name: "Available-to-promise",
   aliases: ["ATP"],
   deck: "Commerce backend",
-  definition:
-    "The quantity you can still promise to a new order: the stock on hand minus the stock that is already committed to other orders.",
+  definition: "How many items you can still promise to a new customer: what you have, minus what is already set aside for other orders.",
+  example: "A bakery has 5 cakes, but 3 are set aside for phone orders. It can sell only 2 to someone who walks in.",
   cues: [
     "Two customers both see “1 left” and both check out. Which number should the cart have shown?",
     "On-hand stock says 5, but 3 are held in carts that have not paid yet. What do you call the 2?",
@@ -25,5 +25,4 @@ export default {
     },
   ],
   Demo: lazy(() => import("./available-to-promise.demo")),
-  demoCaption: "On hand never changes when a cart holds a unit. Only the promise does.",
 } satisfies AuthoredTerm;

@@ -20,6 +20,11 @@ export type AuthoredTerm = {
   /** One or two plain sentences. */
   definition: string;
   /**
+   * One everyday situation that shows the definition with real numbers or names. Shown under the
+   * definition on the answer side, never on the question side: it would give the answer away.
+   */
+  example?: string;
+  /**
    * Situations in plain words that call for this term, written like the
    * thing you would notice or say before you knew the word. The review
    * front shows one at random, so write at least two.
@@ -30,9 +35,12 @@ export type AuthoredTerm = {
   /** A prompt you could give an agent once you know the term. */
   askAgent?: string;
   sources: Source[];
-  /** The interactive demo. Lazy-load it from the term file. */
+  /**
+   * The demo, lazy-loaded from the term file. Either a loop (the demo file renders demo-kit's
+   * <LoopPlayer>, which captions itself) or an interactive mock with a control to move.
+   */
   Demo?: ComponentType;
-  /** One line shown under the demo: what to notice. */
+  /** One line under an interactive demo: what to notice. A loop has no caption here; its beats are. */
   demoCaption?: string;
 };
 

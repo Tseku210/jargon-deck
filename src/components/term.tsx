@@ -22,6 +22,26 @@ export function Definition({ text }: { text: string }) {
   return <p className="font-sans text-lead text-content-primary">{text}</p>;
 }
 
+/** The definition with real numbers in it. */
+export function Example({ text }: { text: string }) {
+  return (
+    <p className="border-l-2 border-border-strong pl-3 font-sans text-body text-content-secondary">
+      <span className="font-mono text-caption text-content-tertiary uppercase">Example: </span>
+      {text}
+    </p>
+  );
+}
+
+/** The definition, then its example when the term has one. */
+export function Meaning({ term }: { term: AuthoredTerm }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <Definition text={term.definition} />
+      {term.example && <Example text={term.example} />}
+    </div>
+  );
+}
+
 export function Demo({ term }: { term: AuthoredTerm }) {
   if (!term.Demo) return null;
   return (
@@ -84,7 +104,7 @@ export function Sources({ sources }: { sources: Source[] }) {
 export function TermBody({ term }: { term: AuthoredTerm }) {
   return (
     <div className="flex flex-col gap-8">
-      <Definition text={term.definition} />
+      <Meaning term={term} />
       <Demo term={term} />
       <Mine term={term} />
       <AskAgent term={term} />

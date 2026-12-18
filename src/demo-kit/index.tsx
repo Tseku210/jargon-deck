@@ -1,7 +1,7 @@
 // Primitives for term demos. A demo is one self-contained component built
 // from these: no network, no global state, no CSS of its own, keyboard
-// reachable. They draw with the DESIGN.md roles, so demos follow light and dark.
-import type { ReactNode } from "react";
+// reachable. A loop demo is a <LoopPlayer> around a Scene (loop.tsx). They draw with the DESIGN.md roles, so demos follow light and dark.
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -117,25 +117,44 @@ export function Stack({ children }: { children: ReactNode }) {
   return <div className="grid gap-4">{children}</div>;
 }
 
+const BUTTON_LOOK = {
+  box: "inline-flex h-9 min-w-9 items-center justify-center border border-border-strong bg-surface-raised px-3 text-caption whitespace-nowrap text-content-primary transition-colors duration-fast hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50",
+  /** No box of its own: the children draw it. A loop's step bar is a row of these. */
+  bare: "group grid h-11 min-w-6 cursor-pointer items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+};
+
 export function Button({
   children,
   onClick,
   disabled,
   label,
+  look = "box",
+  style,
+  current,
+  pressed,
 }: {
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
   /** Accessible name when the visible text is a symbol. */
   label?: string;
+  look?: keyof typeof BUTTON_LOOK;
+  style?: CSSProperties;
+  /** Marks the step being shown, in a row of steps. */
+  current?: boolean;
+  /** For an on/off button, such as a like. */
+  pressed?: boolean;
 }) {
   return (
     <button
       type="button"
-      className="inline-flex h-9 min-w-9 items-center justify-center border border-border-strong bg-surface-raised px-3 text-caption whitespace-nowrap text-content-primary transition-colors duration-fast hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50"
+      className={BUTTON_LOOK[look]}
+      style={style}
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
+      aria-current={current ? "step" : undefined}
+      aria-pressed={pressed}
     >
       {children}
     </button>
@@ -150,3 +169,5 @@ export function Note({ tone, children }: { tone: Tone; children: ReactNode }) {
     </p>
   );
 }
+
+export { easeInOut, easeOut, LoopPlayer, ramp, Tick, type Beat, type Loop } from "./loop.tsx";

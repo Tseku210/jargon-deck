@@ -1,0 +1,12 @@
+/* Motion for the demo kit. Reduced motion: the app forces durations to 0 (src/index.css). */
+
+/* A number that changes ticks up into place. */
+.demo-tick { animation: demo-tick 240ms var(--ease-out-expo) both; }
+@keyframes demo-tick { from { translate: 0 6px; opacity: 0; } }
+
+/* A loop's caption swaps with a short fade. */
+.demo-says { animation: demo-says 240ms var(--ease-out-expo) both; }
+@keyframes demo-says { from { opacity: 0; } }
+
+/* A lane a scene draws in by percent of its width: children size with cqw units. */
+.demo-lane { container-type: inline-size; }

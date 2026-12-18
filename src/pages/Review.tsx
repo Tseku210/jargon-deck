@@ -1,8 +1,8 @@
 import { useHotkey, type Hotkey } from "@tanstack/react-hotkeys";
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { KeyHint } from "@/components/ui/key-hint";
-import { Cue, Definition, Demo, Label, StubBody } from "../components/term.tsx";
+import { Cue, Definition, Demo, Label, Meaning, StubBody } from "../components/term.tsx";
 import { terms } from "../content/index.ts";
 import type { AuthoredTerm, Term } from "../content/types.ts";
 import { useNow } from "../hooks.ts";
@@ -94,7 +94,7 @@ export function ReviewPage() {
       if (upcoming?.item.type === "card") {
         // A swiped card leaves the way it was dragged; a button sends Again left and the rest right.
         const dir = how.release ? (how.release.x < 0 ? "left" : "right") : g === 1 ? "left" : "right";
-        const face = how.side === "front" ? <Front showing={s} active={false} /> : <Back showing={s} />;
+        const face = how.side === "front" ? <Front showing={s} active={false} /> : <Back showing={s} seen />;
         setThrown((list) => [...list, { id: s.reviewId, dir, side: how.side, face, from: how.release }]);
         setCurrent({ ...upcoming, deal: false });
       } else {
@@ -194,7 +194,7 @@ function CardScreen({
         deal={showing.deal}
         revealed={revealed}
         front={<Front showing={showing} active={!revealed} />}
-        back={<Back showing={showing} />}
+        back={<Back showing={showing} seen={seen} />}
         gestures={{ swipe: touch, busy, onTap: flip, onCommit: gradeWith, onZone: setZone, intervals }}
       />
       {touch ? (
@@ -263,9 +263,10 @@ function Front({ showing, active }: { showing: CardShowing; active: boolean }) {
       {kind === "recall" && term.kind === "authored" ? (
         <Centered>
           <h2 className="sr-only">Which term?</h2>
-          <Definition text={maskTerm(term.definition, term)} />
-          <Cue text={maskTerm(term.cues[showing.cue], term)} />
-          <DemoToggle term={term} active={active} />
+          <DemoToggle term={term} active={active}>
+            <Definition text={maskTerm(term.definition, term)} />
+            <Cue text={maskTerm(term.cues[showing.cue], term)} />
+          </DemoToggle>
         </Centered>
       ) : (
         <Centered>
@@ -281,7 +282,7 @@ function Front({ showing, active }: { showing: CardShowing; active: boolean }) {
  * The answer side, left-aligned and centered vertically when it fits. The question side is turned
  * away, so explain cards repeat the term.
  */
-function Back({ showing }: { showing: CardShowing }) {
+function Back({ showing, seen }: { showing: CardShowing; seen: boolean }) {
   const { term, kind } = showing.item;
   if (kind === "recall" && term.kind === "authored") return <Heading term={term} />;
   return (
@@ -291,8 +292,9 @@ function Back({ showing }: { showing: CardShowing }) {
         <StubBody term={term} />
       ) : (
         <>
-          <Definition text={term.definition} />
-          <Demo term={term} />
+          <Meaning term={term} />
+          {/* Mounted at the flip, so a loop starts at its first beat when you see it. */}
+          {seen && <Demo term={term} />}
         </>
       )}
     </div>
@@ -304,18 +306,50 @@ function Centered({ children }: { children: ReactNode }) {
   return <div className="flex w-full max-w-xl flex-col items-center gap-6 self-center text-center text-balance">{children}</div>;
 }
 
-/** On a recall card the demo folds away, so the definition and the symptom stay the prompt. */
-function DemoToggle({ term, active }: { term: AuthoredTerm; active: boolean }) {
+/**
+ * On a recall card the demo folds away, so the definition and the symptom stay the prompt. Opening
+ * it pushes the prompt up; the prompt glides there on the deck's curve instead of jumping, and the
+ * demo rises in under it as one gesture. Closing glides it back down.
+ */
+function DemoToggle({ term, active, children }: { term: AuthoredTerm; active: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  useHotkey("D", () => setOpen((o) => !o), { enabled: active && !!term.Demo, meta: { name: "Show the demo", group: "Review" } });
-  if (!term.Demo) return null;
+  const head = useRef<HTMLDivElement>(null);
+  // Where the prompt sat before the change. The rect includes a glide still running, so a quick
+  // second press starts from where the eye is.
+  const from = useRef<number | null>(null);
+  const glide = useRef<Animation | null>(null);
+  const toggle = () => {
+    from.current = head.current?.getBoundingClientRect().top ?? null;
+    setOpen((o) => !o);
+  };
+  useHotkey("D", toggle, { enabled: active && !!term.Demo, meta: { name: "Show the demo", group: "Review" } });
+
+  useLayoutEffect(() => {
+    const el = head.current;
+    const top = from.current;
+    from.current = null;
+    if (!el || top === null) return;
+    glide.current?.cancel();
+    const dy = top - el.getBoundingClientRect().top;
+    if (!dy || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    glide.current = el.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], {
+      duration: 270,
+      easing: getComputedStyle(el).getPropertyValue("--ease-flip"),
+    });
+  }, [open]);
+
   return (
     <>
-      <Button variant="ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-keyshortcuts="D">
-        <KeyHint keys="D">{open ? "Hide demo" : "Show demo"}</KeyHint>
-      </Button>
+      <div ref={head} className="flex flex-col items-center gap-6">
+        {children}
+        {term.Demo && (
+          <Button variant="ghost" onClick={toggle} aria-expanded={open} aria-keyshortcuts="D">
+            <KeyHint keys="D">{open ? "Hide demo" : "Show demo"}</KeyHint>
+          </Button>
+        )}
+      </div>
       {open && (
-        <div className="w-full text-start">
+        <div className="deck-demo-in w-full text-start">
           <Demo term={term} />
         </div>
       )}

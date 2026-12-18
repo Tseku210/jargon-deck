@@ -1,99 +1,92 @@
-import { useState } from "react";
-import { Button, Frame, Note, Readout, Row, Segmented, Stack, Token } from "../../demo-kit";
+// Available-to-promise, told as a bakery shelf: what's on it never changes, what you can promise does.
+import { easeOut, LoopPlayer, ramp, Tick, type Loop } from "../../demo-kit";
 
-const ON_HAND = 5;
-type PromiseFrom = "on-hand" | "atp";
-type Cart = { name: string; mark: string; held: number };
+const ANA = 1800;
+const BEN = 4400;
+const WALK_IN = 7000;
+const LENGTH = 12500;
 
-const START: Cart[] = [
-  { name: "Cart A", mark: "A", held: 2 },
-  { name: "Cart B", mark: "B", held: 1 },
+/** Who each cake is set aside for, and when. */
+const SET_ASIDE = [
+  { who: "Ana", at: ANA },
+  { who: "Ana", at: ANA + 150 },
+  { who: "Ben", at: BEN },
+  null,
+  null,
 ];
 
-function outcome(promised: number, wanted: number, atp: number, oversold: number): string {
-  if (oversold > 0) {
-    return `The shop promises ${promised}, but only ${atp} ${atp === 1 ? "unit is" : "units are"} free. Oversold by ${oversold}: a cart that pays will find its unit gone.`;
-  }
-  if (promised === 0) return "The shop shows sold out. It promises nothing it cannot ship.";
-  const amount = promised < wanted ? `only ${promised}` : `${promised}`;
-  return `The shop promises ${amount}. Every promise can ship, even if every cart pays.`;
+function Cake({ t, n }: { t: number; n: number }) {
+  const hold = SET_ASIDE[n];
+  const held = hold ? easeOut(ramp(t, hold.at, hold.at + 400)) : 0;
+  // The two free cakes light up as the walk-in's order is counted.
+  const counted = !hold && t >= WALK_IN + 700 + (n - 3) * 350;
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div
+        className={`relative grid size-11 place-items-center border-2 transition-colors duration-fast ${
+          counted ? "border-accent bg-accent/25" : held ? "border-dashed border-border-strong bg-transparent" : "border-accent/60 bg-accent/10"
+        }`}
+      >
+        <span className="absolute inset-x-1 top-1 h-1.5 bg-current opacity-40" />
+      </div>
+      <span className="h-4 font-mono text-caption text-content-secondary" style={{ opacity: held, translate: `0 ${(1 - held) * -4}px` }}>
+        {hold?.who}
+      </span>
+    </div>
+  );
 }
 
-export default function AvailableToPromiseDemo() {
-  const [from, setFrom] = useState<PromiseFrom>("on-hand");
-  const [carts, setCarts] = useState(START);
-  const [wanted, setWanted] = useState(3);
-
-  const held = carts.reduce((n, c) => n + c.held, 0);
-  const atp = ON_HAND - held;
-  const shown = from === "on-hand" ? ON_HAND : atp;
-  const promised = Math.min(wanted, shown);
-  const oversold = Math.max(0, promised - atp);
-
-  const hold = (i: number, delta: 1 | -1) =>
-    setCarts((cs) => cs.map((c, j) => (j === i ? { ...c, held: c.held + delta } : c)));
-
-  const units = [
-    ...carts.flatMap((c) => Array.from({ length: c.held }, () => ({ tone: "muted" as const, mark: c.mark, label: `Held by ${c.name}` }))),
-    ...Array.from({ length: atp }, () => ({ tone: "accent" as const, mark: "", label: "Free" })),
-  ];
-
+function Count({ label, value, accent }: { label: string; value: number; accent?: boolean }) {
   return (
-    <Stack>
-      <Segmented
-        label="Promise from"
-        options={[
-          { value: "on-hand", label: "On hand" },
-          { value: "atp", label: "On hand minus held" },
-        ]}
-        value={from}
-        onChange={setFrom}
-      />
-
-      <Frame title="Warehouse">
-        <Stack>
-          <Row>
-            {units.map((u, i) => (
-              <Token key={i} tone={u.tone} mark={u.mark} label={u.label} />
-            ))}
-          </Row>
-          <Row>
-            <Readout label="On hand" value={ON_HAND} />
-            <Readout label="Held in carts" value={held} tone="muted" />
-            <Readout label="On hand minus held" value={atp} tone="accent" />
-          </Row>
-          {carts.map((c, i) => (
-            <Row key={c.name} wrap={false}>
-              <span>
-                {c.name} holds {c.held}
-              </span>
-              <Button onClick={() => hold(i, 1)} disabled={atp === 0} label={`${c.name}: hold one more unit`}>
-                Hold one
-              </Button>
-              <Button onClick={() => hold(i, -1)} disabled={c.held === 0} label={`${c.name}: release one unit`}>
-                Release
-              </Button>
-            </Row>
-          ))}
-        </Stack>
-      </Frame>
-
-      <Frame title="Shop page · new customer">
-        <Stack>
-          <Readout label="In stock" value={shown} tone={from === "atp" ? "accent" : "neutral"} />
-          <Row wrap={false}>
-            <span>Wants</span>
-            <Button onClick={() => setWanted((w) => w - 1)} disabled={wanted === 1} label="Want one fewer">
-              −
-            </Button>
-            <strong aria-live="polite">{wanted}</strong>
-            <Button onClick={() => setWanted((w) => w + 1)} disabled={wanted === ON_HAND} label="Want one more">
-              +
-            </Button>
-          </Row>
-          <Note tone={oversold > 0 ? "danger" : "ok"}>{outcome(promised, wanted, atp, oversold)}</Note>
-        </Stack>
-      </Frame>
-    </Stack>
+    <div className="flex flex-col">
+      <span className="text-caption text-content-secondary">{label}</span>
+      <Tick value={value} className={`font-mono text-title tabular-nums ${accent ? "text-accent" : "text-content-primary"}`} />
+    </div>
   );
+}
+
+function Scene({ t }: { t: number }) {
+  const free = 5 - SET_ASIDE.filter((h) => h && t >= h.at).length;
+  const asked = ramp(t, WALK_IN, WALK_IN + 300);
+  const short = t >= WALK_IN + 1800;
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <span className="font-mono text-caption text-content-tertiary">Shelf</span>
+          <div className="flex gap-2">
+            {SET_ASIDE.map((_, n) => (
+              <Cake key={n} t={t} n={n} />
+            ))}
+          </div>
+        </div>
+        <div className="flex gap-5">
+          <Count label="On the shelf" value={5} />
+          <Count label="Free to promise" value={free} accent />
+        </div>
+      </div>
+      <div className="flex min-h-7 items-center gap-2 text-body" style={{ opacity: asked }}>
+        <span className="text-content-secondary">Walk-in wants 3:</span>
+        <span className="font-mono text-accent">✓ ✓</span>
+        <span className={`font-mono ${short ? "text-danger" : "text-transparent"}`}>✗ only 2 are free</span>
+      </div>
+    </div>
+  );
+}
+
+const loop: Loop = {
+  length: LENGTH,
+  beats: [
+    { at: 0, says: "A bakery has 5 cakes on the shelf." },
+    { at: ANA, says: "Ana orders 2 by phone. They stay on the shelf, set aside for her." },
+    { at: BEN, says: "Ben orders 1. Still 5 on the shelf, but only 2 are free." },
+    { at: WALK_IN, says: "Someone walks in and wants 3. You can promise only 2." },
+  ],
+  summary:
+    "A bakery has 5 cakes. Ana orders 2 by phone and Ben orders 1; those cakes stay on the shelf but are set aside. The shelf still shows 5, but only 2 are free to promise. A walk-in customer wants 3 and can be promised only 2.",
+  Scene,
+};
+
+export default function AvailableToPromiseDemo() {
+  return <LoopPlayer loop={loop} />;
 }

@@ -35,12 +35,20 @@ reviews. To retire a term, suspend its cards in the app.
 
 ### Writing a demo
 
-- A demo shows a before and after the user can flip between, or a control they can
-  move, so the term's effect is visible. Prefer a small mock of a real UI or system
-  (a cart, a ledger, a network log) over an abstract diagram.
+- A demo makes the term's effect visible. It is one of two kinds:
+  - A **loop**: a short scene (about 10–15 s) that plays by itself in captioned beats, using
+    `LoopPlayer` from `src/demo-kit/`. Each beat's caption says what just happened, in plain words.
+    The player pauses, replays, seeks to a beat, stops off-screen, and steps through settled beats
+    under reduced motion. The `Scene` draws one frame from `t` and holds no state. Write a `summary`
+    for screen readers. Copy `available-to-promise.demo.tsx`.
+  - An **interactive** mock: a before and after to flip between, or a control to move. Give it a
+    `demoCaption` that says, in one line, what to notice; the demo must show exactly that.
+- Prefer a small mock of a real situation (a shelf, a cart, a ledger, a network log) over an
+  abstract diagram.
+- Write an `example`: one everyday situation with real numbers or names that fits the definition.
+  It shows under the definition on the answer side and on the term page, never on the question side.
 - Use the primitives in `src/demo-kit/`. Self-contained: no network, no global state.
 - Keyboard accessible; respect `prefers-reduced-motion`.
-- `demoCaption` says, in one line, what to notice. The demo must show exactly that.
 
 ## Running and checking
 
