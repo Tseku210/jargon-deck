@@ -92,7 +92,7 @@
   --color-input: var(--border-strong);
   --color-ring: var(--accent);
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
   --font-heading: var(--font-sans);
   --text-caption: 13px;
   --text-caption--line-height: 18px;
@@ -114,16 +114,14 @@
   --text-base--line-height: var(--text-body--line-height);
   --text-lg: var(--text-lead);
   --text-lg--line-height: var(--text-lead--line-height);
-  --radius-control: 6px;
-  --radius-card: 12px;
+  --radius-none: 0px;
   --radius-pill: 9999px;
-  --radius-sm: var(--radius-control);
-  --radius-md: var(--radius-control);
-  --radius-lg: var(--radius-control);
-  --radius-xl: var(--radius-card);
-  --radius-2xl: var(--radius-card);
-  --radius-3xl: var(--radius-card);
-  --radius-4xl: var(--radius-card);
-  --shadow-raised: 0 1px 2px 0 oklch(0 0 0 / 0.06);
+  --radius-sm: var(--radius-none);
+  --radius-md: var(--radius-none);
+  --radius-lg: var(--radius-none);
+  --radius-xl: var(--radius-none);
+  --radius-2xl: var(--radius-none);
+  --radius-3xl: var(--radius-none);
+  --radius-4xl: var(--radius-none);
   --shadow-overlay: 0 8px 24px -6px oklch(0 0 0 / 0.18);
 }

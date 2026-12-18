@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/jetbrains-mono";
 @import "./theme.css";
 
 @layer base {
@@ -9,7 +10,7 @@
     @apply border-border-default outline-accent/50;
   }
   html {
-    @apply bg-surface-page font-sans text-body text-content-primary antialiased;
+    @apply bg-surface-page font-mono text-body text-content-primary antialiased;
   }
   @media (prefers-reduced-motion: reduce) {
     *,

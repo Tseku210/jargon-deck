@@ -1,6 +1,6 @@
 ---
 name: termdeck
-description: A calm, Linear-like spaced-repetition app for technical terms. One thing on screen at a time.
+description: A calm, keyboard-first spaced-repetition app for technical terms. Developer-tool feel, one thing on screen at a time.
 modes: [light, dark]
 
 primitives:
@@ -61,12 +61,12 @@ aliases:
 
 # shadcn/ui size names mapped onto ours, deprecated the same way.
 scaleAliases:
-  rounded: { sm: control, md: control, lg: control, xl: card, 2xl: card, 3xl: card, 4xl: card }
+  rounded: { sm: none, md: none, lg: none, xl: none, 2xl: none, 3xl: none, 4xl: none }
   text: { xs: caption, sm: caption, base: body, lg: lead }
 
 fonts:
   sans: "'Geist Variable', ui-sans-serif, system-ui, sans-serif"
-  mono: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+  mono: "'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace"
 
 typography:
   caption: { size: 13px, lineHeight: 18px }
@@ -76,12 +76,10 @@ typography:
   display: { size: 40px, lineHeight: 46px, letterSpacing: -0.02em }
 
 rounded:
-  control: 6px
-  card: 12px
+  none: 0px
   pill: 9999px
 
 shadows:
-  raised: "0 1px 2px 0 oklch(0 0 0 / 0.06)"
   overlay: "0 8px 24px -6px oklch(0 0 0 / 0.18)"
 
 durations:
@@ -93,8 +91,9 @@ spacing: tailwind-default
 
 # termdeck design system
 
-Calm and precise, after Linear. The review card owns the screen; everything else
-steps back. Light and dark follow the system setting. Components use roles only,
+Calm and precise, like a developer tool: monospace interface, square edges,
+hairline borders, and a key for every action. The review card owns the screen;
+everything else steps back. Light and dark follow the system setting. Components use roles only,
 never primitives, and never `dark:` overrides: dark mode is the same roles pointing
 at other primitives.
 
@@ -137,7 +136,12 @@ Edit the front matter, then run `npx tsx scripts/ds-theme.ts` to regenerate
 
 ## Type
 
-Geist for text, the system monospace for cues and code.
+Two families with separate jobs:
+
+- **Mono** (JetBrains Mono) is the interface and the default: nav, labels, deck
+  names, counts, dates, key hints, buttons, and the term itself on a review card.
+- **Sans** (Geist) is for reading: definitions, explanations, cues, `mine` notes
+  and demo captions. Set it with `font-sans` on the text block.
 
 - **caption** 13/18: Labels, deck names, key hints, chips.
 - **body** 16/24: UI text and lists.
@@ -147,11 +151,12 @@ Geist for text, the system monospace for cues and code.
 
 ## Shape and depth
 
-- **rounded-control** 6px: Buttons, inputs, chips that are not pills, demo tokens.
-- **rounded-card** 12px: Cards, panels, demo frames.
-- **rounded-pill** 9999px: Pills, segmented controls, dots.
-- **shadow-raised**: The review card and panels, a soft lift on `surface-raised`.
-- **shadow-overlay**: Menus, popovers and toasts that float over content.
+Square everywhere (the shadcn Lyra style). Depth comes from surface and border,
+not shadow.
+
+- **rounded-none** 0: Every button, input, card, panel and demo frame.
+- **rounded-pill** 9999px: Status dots only.
+- **shadow-overlay**: Menus, the search palette and toasts that float over content.
 
 ## Motion
 
@@ -162,6 +167,18 @@ Geist for text, the system monospace for cues and code.
 ## Spacing
 
 Tailwind's default 4px scale. Prefer 1, 2, 3, 4, 6, 8, 12 and 16.
+
+## Keyboard
+
+Every action has a key, and the key is shown next to it as a mono hint in
+brackets: `[R] REVIEW`, `[SPACE] SHOW`, `[1] AGAIN`. Use the `KeyHint` component.
+
+- Everywhere: `T` Today, `R` Review, `L` Library, `,` Settings, `/` Search,
+  `?` key help, `Esc` back.
+- Lists: `↑` `↓` or `j` `k` move, `Enter` opens.
+- Review: `Space` reveals, `1`–`4` grade, `U` undo, `D` toggles the demo.
+- Single-letter keys never fire while a text field has focus.
+- The focused row or control always shows the `accent` focus ring.
 
 ## Components
 
