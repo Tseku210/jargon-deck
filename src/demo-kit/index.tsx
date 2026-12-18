@@ -1,28 +1,55 @@
 // Primitives for term demos. A demo is one self-contained component built
 // from these: no network, no global state, no CSS of its own, keyboard
-// reachable. Styles live under "Demo kit" in src/styles.css.
-import { useId, type ReactNode } from "react";
+// reachable. They draw with the DESIGN.md roles, so demos follow light and dark.
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
+/** "ok" has no color of its own yet: it reads as accent, the good outcome. */
 export type Tone = "neutral" | "accent" | "muted" | "ok" | "danger";
+
+const VALUE_TONE: Record<Tone, string> = {
+  neutral: "text-content-primary",
+  accent: "text-accent",
+  ok: "text-accent",
+  muted: "text-content-tertiary",
+  danger: "text-danger",
+};
+
+const TOKEN_TONE: Record<Tone, string> = {
+  neutral: "border-border-strong bg-surface-raised",
+  accent: "border-accent bg-accent/15",
+  ok: "border-accent bg-accent/15",
+  muted: "border-dashed border-border-strong bg-surface-sunken text-content-tertiary",
+  danger: "border-danger bg-danger/15",
+};
+
+const NOTE_TONE: Record<Tone, string> = {
+  neutral: "border-border-strong text-content-primary",
+  accent: "border-accent text-content-primary",
+  ok: "border-accent text-content-primary",
+  muted: "border-border-default text-content-secondary",
+  danger: "border-danger text-danger",
+};
 
 /** The mock UI's window: a titled panel. */
 export function Frame({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="dk-frame" aria-label={title}>
-      <header className="dk-frame-bar">
-        <span className="dk-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
+    <section className="border border-border-default bg-surface-raised" aria-label={title}>
+      <header className="flex items-center gap-3 border-b border-border-default px-4 py-2 font-mono text-caption text-content-secondary">
+        <span className="inline-flex gap-1" aria-hidden="true">
+          <i className="size-2 rounded-pill bg-border-strong" />
+          <i className="size-2 rounded-pill bg-border-strong" />
+          <i className="size-2 rounded-pill bg-border-strong" />
         </span>
         {title}
       </header>
-      <div className="dk-frame-body">{children}</div>
+      <div className="p-4">{children}</div>
     </section>
   );
 }
 
-/** The before/after switch. Native radios, so arrow keys work. */
+/** The before/after switch. Arrow keys move between options. */
 export function Segmented<T extends string>({
   label,
   options,
@@ -34,28 +61,36 @@ export function Segmented<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
-  const name = useId();
   return (
-    <fieldset className="dk-segmented">
-      <legend>{label}</legend>
-      <div className="dk-segmented-track">
+    <div className="flex flex-col gap-2">
+      <span className="font-mono text-caption text-content-secondary uppercase">{label}</span>
+      <ToggleGroup
+        variant="outline"
+        spacing={0}
+        aria-label={label}
+        value={[value]}
+        onValueChange={(values) => {
+          // Pressing the chosen option again would clear it; a demo always shows one view.
+          const next = options.find((o) => o.value !== value && values.includes(o.value));
+          if (next) onChange(next.value);
+        }}
+      >
         {options.map((o) => (
-          <label key={o.value} className="dk-segment">
-            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
-            <span>{o.label}</span>
-          </label>
+          <ToggleGroupItem key={o.value} value={o.value}>
+            {o.label}
+          </ToggleGroupItem>
         ))}
-      </div>
-    </fieldset>
+      </ToggleGroup>
+    </div>
   );
 }
 
 /** A labelled number. */
 export function Readout({ label, value, tone = "neutral" }: { label: string; value: ReactNode; tone?: Tone }) {
   return (
-    <div className="dk-readout" data-tone={tone}>
-      <span className="dk-readout-label">{label}</span>
-      <span className="dk-readout-value">{value}</span>
+    <div className="grid min-w-20">
+      <span className="text-caption text-content-secondary">{label}</span>
+      <span className={cn("font-mono text-title tabular-nums", VALUE_TONE[tone])}>{value}</span>
     </div>
   );
 }
@@ -63,18 +98,23 @@ export function Readout({ label, value, tone = "neutral" }: { label: string; val
 /** One countable thing (a unit, a request, a retry), drawn as a block. */
 export function Token({ tone, label, mark }: { tone: Tone; label: string; mark?: string }) {
   return (
-    <span className="dk-token" data-tone={tone} role="img" aria-label={label} title={label}>
+    <span
+      className={cn("inline-grid size-10 place-items-center border font-mono text-caption transition-colors duration-fast", TOKEN_TONE[tone])}
+      role="img"
+      aria-label={label}
+      title={label}
+    >
       {mark}
     </span>
   );
 }
 
 export function Row({ children, wrap = true }: { children: ReactNode; wrap?: boolean }) {
-  return <div className={wrap ? "dk-row dk-wrap" : "dk-row"}>{children}</div>;
+  return <div className={cn("flex items-center gap-3", wrap && "flex-wrap")}>{children}</div>;
 }
 
 export function Stack({ children }: { children: ReactNode }) {
-  return <div className="dk-stack">{children}</div>;
+  return <div className="grid gap-4">{children}</div>;
 }
 
 export function Button({
@@ -90,7 +130,13 @@ export function Button({
   label?: string;
 }) {
   return (
-    <button type="button" className="dk-button" onClick={onClick} disabled={disabled} aria-label={label}>
+    <button
+      type="button"
+      className="inline-flex h-9 min-w-9 items-center justify-center border border-border-strong bg-surface-raised px-3 text-caption whitespace-nowrap text-content-primary transition-colors duration-fast hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+    >
       {children}
     </button>
   );
@@ -99,7 +145,7 @@ export function Button({
 /** A one-line outcome. Announced to screen readers when it changes. */
 export function Note({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <p className="dk-note" data-tone={tone} aria-live="polite">
+    <p className={cn("border-l-2 bg-surface-sunken px-4 py-3 text-body", NOTE_TONE[tone])} aria-live="polite">
       {children}
     </p>
   );

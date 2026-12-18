@@ -1,5 +1,21 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { KeyHint } from "@/components/ui/key-hint";
 import { progress, saveSettings } from "../store.ts";
+
+function Field({ label, help, children }: { label: string; help: string; children: (id: string) => ReactNode }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="font-mono text-caption text-content-secondary uppercase">
+        {label}
+      </label>
+      <div className="max-w-40">{children(id)}</div>
+      <p className="font-sans text-caption text-content-tertiary">{help}</p>
+    </div>
+  );
+}
 
 export function SettingsPage() {
   const { settings } = progress();
@@ -19,24 +35,24 @@ export function SettingsPage() {
   };
 
   return (
-    <form className="settings" onSubmit={submit}>
-      <h1>Settings</h1>
-      <label className="field">
-        <span>New terms per day</span>
-        <input type="number" inputMode="numeric" min={0} max={200} step={1} required value={newPerDay} onChange={(e) => setNewPerDay(e.target.value)} />
-        <small>Each term you write gets two cards: recall and explain.</small>
-      </label>
-      <label className="field">
-        <span>Desired retention: {retention}%</span>
-        <input type="range" min={70} max={99} step={1} value={retention} onChange={(e) => setRetention(e.target.value)} />
-        <small>The chance you still remember a card when it comes due. Higher means more reviews.</small>
-      </label>
-      <div className="actions">
-        <button type="submit" className="button primary">
-          Save
-        </button>
+    <form className="flex flex-col gap-8" onSubmit={submit}>
+      <h1 className="text-title">Settings</h1>
+      <Field label="New terms per day" help="Each term you write gets two cards: recall and explain.">
+        {(id) => (
+          <Input id={id} type="number" inputMode="numeric" min={0} max={200} step={1} required value={newPerDay} onChange={(e) => setNewPerDay(e.target.value)} />
+        )}
+      </Field>
+      <Field label="Desired retention, %" help="The chance you still remember a card when it comes due, from 70 to 99. Higher means more reviews.">
+        {(id) => (
+          <Input id={id} type="number" inputMode="numeric" min={70} max={99} step={1} required value={retention} onChange={(e) => setRetention(e.target.value)} />
+        )}
+      </Field>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" aria-keyshortcuts="Enter">
+          <KeyHint keys="Enter">Save</KeyHint>
+        </Button>
         {status && (
-          <span className={status.ok ? "ok" : "error"} role="status">
+          <span className={status.ok ? "text-caption text-content-secondary" : "text-caption text-danger"} role="status">
             {status.text}
           </span>
         )}

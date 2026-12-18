@@ -7,8 +7,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import type { ComponentMeta } from "../src/components/ui/meta";
-import { generateTheme, readDesign, ROOT, THEME_PATH, type Design } from "./ds-theme";
+import type { ComponentMeta } from "../src/components/ui/meta.ts";
+import { generateTheme, readDesign, ROOT, THEME_PATH, type Design } from "./ds-theme.ts";
 
 type Finding = { file: string; line: number; rule: string; text: string; message: string };
 type Baseline = Record<string, number>;
@@ -335,7 +335,11 @@ async function main() {
     if (seen.get(k)! > (baseline[k] ?? 0)) errors.push(`${f.file}:${f.line} ${f.rule} ${f.message}`);
   }
 
-  const inScope = (k: string) => files.includes(k.split("|")[0]);
+  // A full run also owns entries for files that no longer exist, so deleting a legacy file clears them.
+  const inScope = (k: string) => {
+    const file = k.split("|")[0];
+    return files.includes(file) || (mode !== "hook" && !existsSync(join(ROOT, file)));
+  };
   const stale = Object.entries(baseline).filter(([k, n]) => inScope(k) && (present.get(k) ?? 0) < n);
   if (mode === "ci") {
     for (const [k, n] of stale) errors.push(`ds-baseline.json ds/stale-baseline "${k}" lists ${n}, ${present.get(k) ?? 0} present: run the validator locally and commit the smaller baseline.`);

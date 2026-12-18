@@ -38,7 +38,7 @@ export function SessionEnd({ graded, learned, onUndo }: { graded: Graded[]; lear
       )}
       <p className="text-content-secondary">{nextDue ? `Next card is due ${relativeDue(nextDue, now)}.` : "No cards scheduled yet."}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/" className={buttonVariants({ size: "lg" })}>
+        <Link href="/" data-slot="button" className={buttonVariants({ size: "lg" })}>
           <KeyHint keys="T">Back to Today</KeyHint>
         </Link>
         <UndoButton onUndo={onUndo} busy={false} />

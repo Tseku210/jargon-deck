@@ -1,6 +1,3 @@
-/* The old stylesheet sits between preflight and the utilities, so new screens win over it. Delete it with the last old screen. */
-@layer theme, base, legacy, components, utilities;
-@import "./styles.css" layer(legacy);
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
