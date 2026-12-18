@@ -105,7 +105,7 @@ spacing: tailwind-default
 
 Calm and precise, like a developer tool: monospace interface, square edges,
 hairline borders, and a key for every action. The review card owns the screen;
-everything else steps back. Light and dark follow the system setting. Components use roles only,
+everything else steps back. Light and dark follow the system setting unless the header's theme toggle picks one (`data-theme` on `<html>`, per device). Components use roles only,
 never primitives, and never `dark:` overrides: dark mode is the same roles pointing
 at other primitives.
 

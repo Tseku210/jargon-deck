@@ -1,4 +1,5 @@
 import { useHotkey, type Hotkey } from "@tanstack/react-hotkeys";
+import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { KeyHint } from "@/components/ui/key-hint";
@@ -9,6 +10,7 @@ import { TermPage } from "./pages/Term.tsx";
 import { TodayPage } from "./pages/Today.tsx";
 import { Link, navigate, usePath } from "./router.tsx";
 import { load, useStore } from "./store.ts";
+import { setTheme, useTheme } from "./theme.ts";
 
 const NAV = [
   { href: "/", label: "Today", key: "T" },
@@ -39,6 +41,21 @@ function NavKey({ href, label, keyName }: { href: string; label: string; keyName
   return null;
 }
 
+/**
+ * One icon button, not a nav link: it changes the page, it doesn't go anywhere. It shows the mode
+ * a press switches to. The button draws at 28px; its hit area reaches 44px.
+ */
+function ThemeToggle() {
+  const theme = useTheme();
+  const next = theme === "dark" ? "light" : "dark";
+  const Icon = next === "dark" ? MoonIcon : SunIcon;
+  return (
+    <Button variant="ghost" size="icon-sm" className="relative before:absolute before:-inset-2" onClick={() => setTheme(next)} aria-label={`Switch to ${next} theme`} title={`Switch to ${next} theme`}>
+      <Icon aria-hidden="true" />
+    </Button>
+  );
+}
+
 export function App() {
   const path = usePath();
   const store = useStore();
@@ -46,11 +63,12 @@ export function App() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-10 px-4 py-6 sm:px-6">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+      {/* On a phone the brand and the theme share the top line and the nav moves to the next. */}
+      <header className="flex flex-wrap items-center gap-x-8 gap-y-3">
         <Link href="/" className="font-mono text-body text-content-primary">
           termdeck
         </Link>
-        <nav aria-label="Main" className="flex flex-wrap gap-x-6 gap-y-2">
+        <nav aria-label="Main" className="flex flex-wrap gap-x-6 gap-y-2 max-sm:order-last max-sm:basis-full sm:ml-auto">
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -64,6 +82,9 @@ export function App() {
             </Link>
           ))}
         </nav>
+        <div className="max-sm:ml-auto">
+          <ThemeToggle />
+        </div>
       </header>
       <main className="flex-1">
         {store.status === "loading" && <p className="text-caption text-content-tertiary">Loading…</p>}
