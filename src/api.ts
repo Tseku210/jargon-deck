@@ -19,7 +19,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return data;
 }
 
-export type ReviewRequest = { id: string; cardId: string; rating: Grade; reviewedAt: number; answer: string | null };
+export type ReviewRequest = { id: string; cardId: string; rating: Grade; reviewedAt: number };
 
 export const api = {
   state: () => call<{ cards: CardRow[]; settings: Settings }>("/api/state"),

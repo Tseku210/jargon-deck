@@ -39,16 +39,11 @@ export function parseIntroduce(body: unknown): { cardIds: string[]; at: number }
 export function parseReview(body: unknown): ReviewInput {
   const b = object(body);
   if (b.rating !== 1 && b.rating !== 2 && b.rating !== 3 && b.rating !== 4) throw new BadRequest("rating must be 1, 2, 3 or 4");
-  if (b.answer !== undefined && b.answer !== null && (typeof b.answer !== "string" || b.answer.length > 4000)) {
-    throw new BadRequest("answer must be a string of at most 4000 characters");
-  }
-  const answer = typeof b.answer === "string" && b.answer.trim() !== "" ? b.answer : null;
   return {
     id: reviewId(b.id, "id"),
     cardId: cardIdParam(b.cardId),
     rating: b.rating as Grade,
     reviewedAt: time(b.reviewedAt, "reviewedAt"),
-    answer,
   };
 }
 

@@ -15,5 +15,5 @@ export const buttonMeta = {
   },
   aliases: ["CTA", "action"],
   replaces: ["button"],
-  example: '<Button onClick={reveal}><KeyHint keys=" ">Show answer</KeyHint></Button>',
+  example: '<Button onClick={reveal}><KeyHint keys="Space">Show answer</KeyHint></Button>',
 } satisfies ComponentMeta;

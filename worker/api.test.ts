@@ -41,14 +41,9 @@ describe("POST /api/review", () => {
       cardId: "aiforui-kerning:explain",
       rating: 1,
       reviewedAt: t0,
-      answer: "space between letters",
     });
     const { card } = (await res.json()) as { card: CardRow };
     expect(card).toMatchObject({ id: "aiforui-kerning:explain", introducedAt: t0, due: t0 + MINUTE });
-    const saved = await env.DB.prepare("SELECT answer FROM reviews WHERE id = ?")
-      .bind("22222222-2222-4222-8222-222222222222")
-      .first<{ answer: string }>();
-    expect(saved?.answer).toBe("space between letters");
   });
 
   test("rejects a malformed body", async () => {

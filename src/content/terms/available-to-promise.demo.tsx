@@ -44,7 +44,7 @@ export default function AvailableToPromiseDemo() {
         label="Promise from"
         options={[
           { value: "on-hand", label: "On hand" },
-          { value: "atp", label: "Available-to-promise" },
+          { value: "atp", label: "On hand minus held" },
         ]}
         value={from}
         onChange={setFrom}
@@ -60,7 +60,7 @@ export default function AvailableToPromiseDemo() {
           <Row>
             <Readout label="On hand" value={ON_HAND} />
             <Readout label="Held in carts" value={held} tone="muted" />
-            <Readout label="Available-to-promise" value={atp} tone="accent" />
+            <Readout label="On hand minus held" value={atp} tone="accent" />
           </Row>
           {carts.map((c, i) => (
             <Row key={c.name} wrap={false}>

@@ -60,7 +60,7 @@ export async function introduce(db: D1Database, cardIds: string[], at: number): 
   return rows.filter((r) => r !== null);
 }
 
-export type ReviewInput = { id: string; cardId: string; rating: Grade; reviewedAt: number; answer: string | null };
+export type ReviewInput = { id: string; cardId: string; rating: Grade; reviewedAt: number };
 
 /**
  * Record one grade and reschedule its card in one batch. The review id is an
@@ -77,9 +77,9 @@ export async function recordReview(db: D1Database, r: ReviewInput): Promise<{ ca
     await db.batch([
       db
         .prepare(
-          "INSERT INTO reviews (id, card_id, rating, reviewed_at, answer, card_before) VALUES (?, ?, ?, ?, ?, ?)",
+          "INSERT INTO reviews (id, card_id, rating, reviewed_at, card_before) VALUES (?, ?, ?, ?, ?)",
         )
-        .bind(r.id, r.cardId, r.rating, r.reviewedAt, r.answer, JSON.stringify(before)),
+        .bind(r.id, r.cardId, r.rating, r.reviewedAt, JSON.stringify(before)),
       db
         .prepare(
           `INSERT INTO cards (id, fsrs, due, introduced_at) VALUES (?, ?, ?, ?)
