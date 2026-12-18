@@ -36,8 +36,8 @@ roles:
   accent: { light: blue.500, dark: blue.400 }
   danger: { light: red.500, dark: red.400 }
 
-# shadcn/ui names, kept so components pasted from the registry still render.
-# Deprecated: rewrite them to the role on the right when you touch the file.
+# shadcn/ui names. The theme does not define them: a component added from the
+# registry must be rewritten to the role on the right (the validator says which).
 # shadcn's own `accent` (a gray hover surface) clashes with ours: rewrite
 # `bg-accent` / `text-accent-foreground` from the registry to `bg-surface-sunken` / `text-content-primary`.
 aliases:
@@ -59,7 +59,7 @@ aliases:
   input: border-strong
   ring: accent
 
-# shadcn/ui size names mapped onto ours, deprecated the same way.
+# shadcn/ui size names, rewritten the same way.
 scaleAliases:
   rounded: { sm: none, md: none, lg: none, xl: none, 2xl: none, 3xl: none, 4xl: none }
   text: { xs: caption, sm: caption, base: body, lg: lead }

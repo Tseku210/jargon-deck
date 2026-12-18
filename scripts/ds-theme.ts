@@ -73,8 +73,6 @@ export function generateTheme(d: Design = readDesign()): string {
   out();
   out("@theme inline {");
   for (const role of Object.keys(d.roles)) out(`  --color-${role}: var(--${role});`);
-  out("  /* Deprecated shadcn aliases */");
-  for (const [alias, role] of Object.entries(d.aliases)) out(`  --color-${alias}: var(--${role});`);
   for (const [name, value] of Object.entries(d.fonts)) out(`  --font-${name}: ${value};`);
   out("  --font-heading: var(--font-sans);");
   for (const [name, t] of Object.entries(d.typography)) {
@@ -82,12 +80,7 @@ export function generateTheme(d: Design = readDesign()): string {
     out(`  --text-${name}--line-height: ${t.lineHeight};`);
     if (t.letterSpacing) out(`  --text-${name}--letter-spacing: ${t.letterSpacing};`);
   }
-  for (const [alias, step] of Object.entries(d.scaleAliases.text)) {
-    out(`  --text-${alias}: var(--text-${step});`);
-    out(`  --text-${alias}--line-height: var(--text-${step}--line-height);`);
-  }
   for (const [name, value] of Object.entries(d.rounded)) out(`  --radius-${name}: ${value};`);
-  for (const [alias, step] of Object.entries(d.scaleAliases.rounded)) out(`  --radius-${alias}: var(--radius-${step});`);
   for (const [name, value] of Object.entries(d.shadows)) out(`  --shadow-${name}: ${value};`);
   out("}");
   out();
