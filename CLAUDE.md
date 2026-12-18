@@ -1,4 +1,4 @@
-# termdeck
+# Jargon Deck
 
 A personal spaced-repetition site for technical terms. Each term has an original
 explanation and a small interactive demo. Reviews sync through Cloudflare D1.
@@ -59,3 +59,7 @@ reviews. To retire a term, suspend its cards in the app.
   `DESIGN.md`, then `npm run ds:theme`; never edit `src/theme.css`.
 - `npm test`, `npm run build`. Prefix them with `taskpolicy -c utility` on macOS.
 - Use `cf`, never Wrangler. Do not deploy unless the user asks.
+
+The project was called termdeck. The Cloudflare Worker and D1 database keep that name, and so do
+the `termdeck.*` localStorage keys: renaming them would deploy a new, empty database or reset
+settings.

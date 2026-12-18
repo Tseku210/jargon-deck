@@ -1,5 +1,5 @@
 ---
-name: termdeck
+name: Jargon Deck
 description: A calm, keyboard-first spaced-repetition app for technical terms. Developer-tool feel, one thing on screen at a time.
 modes: [light, dark]
 
@@ -101,7 +101,7 @@ easings:
 spacing: tailwind-default
 ---
 
-# termdeck design system
+# Jargon Deck design system
 
 Calm and precise, like a developer tool: monospace interface, square edges,
 hairline borders, and a key for every action. The review card owns the screen;

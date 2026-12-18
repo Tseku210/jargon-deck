@@ -66,7 +66,7 @@ export function App() {
       {/* On a phone the brand and the theme share the top line and the nav moves to the next. */}
       <header className="flex flex-wrap items-center gap-x-8 gap-y-3">
         <Link href="/" className="font-mono text-body text-content-primary">
-          termdeck
+          jargon deck
         </Link>
         <nav aria-label="Main" className="flex flex-wrap gap-x-6 gap-y-2 max-sm:order-last max-sm:basis-full sm:ml-auto">
           {NAV.map((n) => (
