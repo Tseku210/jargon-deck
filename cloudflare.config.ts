@@ -4,12 +4,12 @@ import * as entrypoint from "./worker/index.ts" with { type: "cf-worker" };
 
 export default defineConfig({
   worker: {
-    name: "termdeck",
+    name: "jargon-deck",
     entrypoint,
     compatibilityDate: "2026-10-23",
     observability: { enabled: true },
     env: {
-      DB: bindings.d1({ name: "termdeck" }),
+      DB: bindings.d1({ name: "jargon-deck" }),
     },
     assets: {
       notFoundHandling: "single-page-application",
