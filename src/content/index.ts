@@ -1,7 +1,7 @@
 import { aiforuiTerms } from "./aiforui.ts";
 import type { AuthoredTerm, Slug, Term } from "./types.ts";
 
-// Every term file, default export. Demo files stay out so they keep loading lazily.
+// Every term file, default export. Demo files stay out: their default exports are components, not terms.
 const authored = Object.values(
   import.meta.glob<AuthoredTerm>(["./terms/*.tsx", "!./terms/*.demo.tsx"], { eager: true, import: "default" }),
 );

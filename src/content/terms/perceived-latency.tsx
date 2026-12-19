@@ -1,5 +1,5 @@
-import { lazy } from "react";
 import { slug, type AuthoredTerm } from "../types";
+import PerceivedLatencyDemo from "./perceived-latency.demo";
 
 export default {
   kind: "authored",
@@ -23,6 +23,6 @@ export default {
     },
     { label: "Nielsen Norman Group: Response times, the 3 important limits", url: "https://www.nngroup.com/articles/response-times-3-important-limits/" },
   ],
-  Demo: lazy(() => import("./perceived-latency.demo")),
+  Demo: PerceivedLatencyDemo,
   demoCaption: "Click both hearts. Both apps take 1.2 s to save. Only one makes you sit through it.",
 } satisfies AuthoredTerm;

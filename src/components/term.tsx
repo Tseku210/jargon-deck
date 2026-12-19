@@ -1,5 +1,5 @@
 // The parts of a term that the Learn screen, the review cards and the term page share.
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { AuthoredTerm, Source, StubTerm } from "../content/types.ts";
 
 /** A mono label above a block: `IN YOUR PROJECT`. */
@@ -47,9 +47,7 @@ export function Demo({ term }: { term: AuthoredTerm }) {
   return (
     <figure className="flex flex-col gap-3">
       <div className="border border-border-default bg-surface-sunken p-4 font-sans">
-        <Suspense fallback={<p className="text-caption text-content-tertiary">Loading demo…</p>}>
-          <term.Demo />
-        </Suspense>
+        <term.Demo />
       </div>
       {term.demoCaption && <figcaption className="font-sans text-body text-content-secondary">{term.demoCaption}</figcaption>}
     </figure>

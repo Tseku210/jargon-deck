@@ -1,5 +1,5 @@
-import { lazy } from "react";
 import { slug, type AuthoredTerm } from "../types";
+import AvailableToPromiseDemo from "./available-to-promise.demo";
 
 export default {
   kind: "authored",
@@ -24,5 +24,5 @@ export default {
       url: "https://docs.oracle.com/en/applications/jd-edwards/supply-chain-manufacturing/9.2/eoarp/available-promise-calculation.html",
     },
   ],
-  Demo: lazy(() => import("./available-to-promise.demo")),
+  Demo: AvailableToPromiseDemo,
 } satisfies AuthoredTerm;
