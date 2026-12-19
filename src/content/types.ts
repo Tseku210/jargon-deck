@@ -36,7 +36,8 @@ export type AuthoredTerm = {
   askAgent?: string;
   sources: Source[];
   /**
-   * The demo, lazy-loaded from the term file. Either a loop (the demo file renders demo-kit's
+   * The demo, imported directly by the term file: a lazy one changes height as it arrives and
+   * pushes the text below it down. Either a loop (the demo file renders demo-kit's
    * <LoopPlayer>, which captions itself) or an interactive mock with a control to move.
    */
   Demo?: ComponentType;

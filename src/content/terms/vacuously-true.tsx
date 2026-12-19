@@ -1,5 +1,5 @@
-import { lazy } from "react";
 import { slug, type AuthoredTerm } from "../types";
+import VacuouslyTrueDemo from "./vacuously-true.demo";
 
 export default {
   kind: "authored",
@@ -22,5 +22,5 @@ export default {
       url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/every",
     },
   ],
-  Demo: lazy(() => import("./vacuously-true.demo")),
+  Demo: VacuouslyTrueDemo,
 } satisfies AuthoredTerm;

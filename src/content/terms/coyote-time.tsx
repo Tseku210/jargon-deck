@@ -1,5 +1,5 @@
-import { lazy } from "react";
 import { slug, type AuthoredTerm } from "../types";
+import CoyoteTimeDemo from "./coyote-time.demo";
 
 export default {
   kind: "authored",
@@ -23,5 +23,5 @@ export default {
       url: "https://www.gamespot.com/articles/celeste-dev-explains-how-they-made-their-game-feel/1100-6474775/",
     },
   ],
-  Demo: lazy(() => import("./coyote-time.demo")),
+  Demo: CoyoteTimeDemo,
 } satisfies AuthoredTerm;
