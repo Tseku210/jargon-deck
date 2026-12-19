@@ -16,3 +16,9 @@ export const termBySlug = (s: string): Term | undefined => bySlug.get(s as Slug)
 
 /** Deck names in registry order. */
 export const decks: string[] = [...new Set(terms.map((t) => t.deck))];
+
+/** The deck name without "aiforui / ", unless one of your own decks already has the short name. */
+export const deckLabel = (deck: string): string => {
+  const short = deck.replace("aiforui / ", "");
+  return short !== deck && decks.includes(short) ? deck : short;
+};

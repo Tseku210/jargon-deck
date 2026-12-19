@@ -3,6 +3,7 @@ import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { KeyHint } from "@/components/ui/key-hint";
+import { cn } from "@/lib/utils";
 import { LibraryPage } from "./pages/Library.tsx";
 import { ReviewPage } from "./pages/Review.tsx";
 import { SettingsPage } from "./pages/Settings.tsx";
@@ -62,7 +63,13 @@ export function App() {
   const section = `/${path.split("/")[1]}`;
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-10 px-4 py-6 sm:px-6">
+    <div
+      className={cn(
+        "mx-auto flex min-h-dvh max-w-3xl flex-col gap-10 px-4 py-6 sm:px-6",
+        // The Library fills a wide window with two panes that scroll on their own.
+        path === "/terms" && "lg:h-dvh lg:max-w-5xl lg:gap-6",
+      )}
+    >
       {/* On a phone the brand and the theme share the top line and the nav moves to the next. */}
       <header className="flex flex-wrap items-center gap-x-8 gap-y-3">
         <Link href="/" className="font-mono text-body text-content-primary">
@@ -86,7 +93,7 @@ export function App() {
           <ThemeToggle />
         </div>
       </header>
-      <main className="flex-1">
+      <main className={cn("flex-1", path === "/terms" && "lg:min-h-0")}>
         {store.status === "loading" && <p className="text-caption text-content-tertiary">Loading…</p>}
         {store.status === "error" && (
           <div className="flex flex-col items-start gap-3" role="alert">
