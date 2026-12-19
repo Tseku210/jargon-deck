@@ -204,6 +204,7 @@ brackets: `[R] REVIEW`, `[SPACE] SHOW`, `[1] AGAIN`. Use the `KeyHint` component
 - Everywhere: `T` Today, `R` Review, `L` Library, `,` Settings, `/` Search,
   `?` key help, `Esc` back.
 - Lists: `↑` `↓` or `j` `k` move, `Enter` opens.
+- Library: `F` next filter, `Shift+F` previous.
 - Review: `Space` reveals, `1`–`4` grade, `U` undo, `D` toggles the demo.
 - Single-letter keys never fire while a text field has focus.
 - The focused row or control always shows the `accent` focus ring.
