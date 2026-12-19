@@ -170,7 +170,7 @@ Two families with separate jobs:
 - **body** 16/24: UI text and lists.
 - **lead** 20/30: The definition or explanation on a revealed card.
 - **title** 28/34: Page headings.
-- **display** 40/46: The term on the front of a review card, the due count on Today.
+- **display** 40/46: The term on the front of a review card.
 
 ## Shape and depth
 
@@ -204,6 +204,7 @@ brackets: `[R] REVIEW`, `[SPACE] SHOW`, `[1] AGAIN`. Use the `KeyHint` component
 - Everywhere: `T` Today, `R` Review, `L` Library, `,` Settings, `/` Search,
   `?` key help, `Esc` back.
 - Lists: `↑` `↓` or `j` `k` move, `Enter` opens.
+- Today: `Enter` starts the review. The map moves like a list.
 - Library: `F` next filter, `Shift+F` previous.
 - Review: `Space` reveals, `1`–`4` grade, `U` undo, `D` toggles the demo.
 - Single-letter keys never fire while a text field has focus.

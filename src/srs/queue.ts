@@ -20,6 +20,12 @@ export type QueueInput = {
 /** Anki's learn-ahead limit: with nothing due, show a card due this soon. */
 export const LEARN_AHEAD_MS = 20 * 60_000;
 
+/** How many more terms today's limit lets in, counting those already waiting. */
+export function newTermsLeft({ cards, settings, startOfDay }: Pick<QueueInput, "cards" | "settings" | "startOfDay">): number {
+  const introduced = new Set(cards.filter((c) => c.introducedAt >= startOfDay).map((c) => c.id.slice(0, c.id.lastIndexOf(":"))));
+  return Math.max(0, settings.newPerDay - introduced.size);
+}
+
 /**
  * The session's next items, in order: due cards interleaved across decks,
  * then new cards within today's budget, then (only when both are empty)
@@ -42,9 +48,7 @@ export function nextItems({ terms, cards, settings, now, startOfDay }: QueueInpu
   const due = interleaveByDeck(live.filter((i) => dueAt(i) <= now).sort((a, b) => dueAt(a) - dueAt(b)));
 
   // The budget counts terms, not cards: a term's cards are introduced together.
-  const slugOf = (id: string) => id.slice(0, id.lastIndexOf(":"));
-  const introducedToday = new Set(cards.filter((c) => c.introducedAt >= startOfDay).map((c) => slugOf(c.id))).size;
-  let budget = settings.newPerDay - introducedToday;
+  let budget = newTermsLeft({ cards, settings, startOfDay });
   const enabled = new Set(settings.enabledDecks);
   const fresh: QueueItem[] = [];
   for (const term of terms) {
