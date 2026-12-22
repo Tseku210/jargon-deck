@@ -55,7 +55,8 @@ reviews. To retire a term, suspend its cards in the app.
 - `npm run dev`: Vite with the Cloudflare plugin. Local D1 lives in `.cloudflare/state` (delete it to reset).
   The schema bootstraps itself from `migrations/0001_init.sql` on the first API call.
 - `npm run lint`: the design-system validator (Oxlint plus `DESIGN.md` and `*.meta.ts` rules).
-  It runs after every edit through the hook in `.claude/settings.json`. Edit tokens in
+  It checks the `.tsx` and `.css` files in `src/`, and the hook in `.claude/settings.json` runs it on each
+  one you edit. Neither covers `lab/`: a lab demo is first checked at Keep. Edit tokens in
   `DESIGN.md`, then `npm run ds:theme`; never edit `src/theme.css`.
 - `npm test`, `npm run build`. Prefix them with `taskpolicy -c utility` on macOS.
 - Use `cf`, never Wrangler. Do not deploy unless the user asks.
