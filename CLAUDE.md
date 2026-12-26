@@ -5,17 +5,19 @@ explanation and a small interactive demo. Reviews sync through Cloudflare D1.
 
 ## Adding terms (the main job in this repo)
 
-The user pastes terms, often with notes from a project. For each term:
+Use the `add-word` skill (`.claude/skills/add-word/SKILL.md`). In short:
 
-1. Save the raw paste to `notes/inbox/<yyyy-mm-dd>-<topic>.md` if it is new material.
-2. Write `src/content/terms/<slug>.tsx` (the `AuthoredTerm` shape in
-   `src/content/types.ts`) and, when a demo helps, `src/content/terms/<slug>.demo.tsx`.
-   Copy the shape of `available-to-promise.tsx` and its demo.
-3. Upgrading an aiforui stub: use the stub's exact slug (`aiforui-<anchor>`), so the
-   review history carries over. Write your own explanation and demo. Never copy
-   aiforui's text or demos; keep its link in `sources`.
-4. Run the build and tests, open the term page in the browser, and use the demo.
-5. Commit, then deploy when the user asks.
+1. **Choose.** `notes/words.md` lists the words: next, later, added. Raw pastes go to
+   `notes/inbox/<yyyy-mm-dd>-<topic>.md`.
+2. **Draft** the text in `lab/words/<slug>/word.tsx`.
+3. **Compare** 3 different demos (5 at most) in the lab: `/lab/` on the dev server. It is never built or
+   deployed.
+4. **Iterate** until the user keeps one. The user picks, not you.
+5. **Keep** it: the word moves to `src/content/terms/<slug>.tsx` and `<slug>.demo.tsx`, and its lab folder
+   is deleted. Commit, then deploy when the user asks.
+
+Upgrading an aiforui stub: use the stub's exact slug (`aiforui-<anchor>`), so the review history carries
+over. Write your own explanation and demo. Never copy aiforui's text or demos; keep its link in `sources`.
 
 ### Slugs
 
