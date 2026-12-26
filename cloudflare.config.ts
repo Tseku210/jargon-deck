@@ -7,6 +7,7 @@ export default defineConfig({
     name: "jargon-deck",
     entrypoint,
     compatibilityDate: "2026-10-23",
+    domains: ["vocab.tseku.dev"],
     observability: { enabled: true },
     env: {
       DB: bindings.d1({ name: "jargon-deck" }),
